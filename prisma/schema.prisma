@@ -1,0 +1,291 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CUSTOMER
+  ADMIN
+}
+
+enum IdentityVerificationStatus {
+  PENDING
+  VERIFIED
+  ADDITIONAL_INFO_REQUIRED
+  FLAGGED
+  REJECTED
+}
+
+enum AccountStatus {
+  ACTIVE
+  PENDING_REVIEW
+  RESTRICTED
+}
+
+enum CardType {
+  VIRTUAL_DEBIT
+  PHYSICAL_DEBIT
+  REPLACEMENT_CARD
+}
+
+enum RequestType {
+  NEW_CARD
+  REPLACEMENT
+}
+
+enum DeliveryPreference {
+  INSTANT_DIGITAL
+  STANDARD_MAIL
+  EXPRESS_COURIER
+}
+
+enum ReplacementReason {
+  LOST_CARD
+  STOLEN_CARD
+  DAMAGED_CARD
+  EXPIRED_CARD
+  SUSPECTED_UNAUTHORIZED_ACTIVITY
+}
+
+enum ApplicationStatus {
+  PENDING_REVIEW
+  ADDITIONAL_INFO_REQUIRED
+  ESCALATED
+  APPROVED
+  REJECTED
+  ISSUED
+}
+
+enum RiskLevel {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum CardStatus {
+  ACTIVE
+  FROZEN
+  BLOCKED
+  PENDING_DELIVERY
+  REPLACED
+}
+
+enum DeliveryStatus {
+  DIGITAL_READY
+  PROCESSING
+  SHIPPED
+  DELIVERED
+}
+
+enum ReplacementStatus {
+  PENDING_REVIEW
+  PREVIOUS_CARD_BLOCKED
+  APPROVED
+  ISSUED
+  REJECTED
+}
+
+enum TransactionType {
+  DEBIT
+  CREDIT
+  CARD_ISSUANCE
+  FEE
+}
+
+enum TransactionStatus {
+  COMPLETED
+  PENDING
+  DECLINED
+}
+
+model User {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  passwordHash     String?
+  isGuest          Boolean   @default(false)
+  role             UserRole  @default(CUSTOMER)
+  emailVerified    Boolean   @default(false)
+  emailVerifiedAt  DateTime?
+  emailVerifyToken String?
+  mfaEnabled       Boolean   @default(false)
+  mfaSecret        String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  customer         Customer?
+  auditLogs        AuditLog[]
+}
+
+model Customer {
+  id                         String                     @id @default(cuid())
+  userId                     String                     @unique
+  fullName                   String
+  phone                      String
+  country                    String
+  address                    String
+  dateOfBirth                String
+  accountNumber              String                     @unique
+  accountStatus              AccountStatus              @default(PENDING_REVIEW)
+  balanceCents               Int                        @default(0)
+  identityVerificationStatus IdentityVerificationStatus @default(PENDING)
+  createdAt                  DateTime                   @default(now())
+  updatedAt                  DateTime                   @updatedAt
+
+  user                       User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  cardApplications           CardApplication[]
+  issuedCards                IssuedCard[]
+  cardReplacements           CardReplacement[]
+  transactions               Transaction[]
+  notifications              Notification[]
+}
+
+model CardApplication {
+  id                   String             @id @default(cuid())
+  referenceNumber      String             @unique
+  customerId           String
+  cardType             CardType
+  requestType          RequestType        @default(NEW_CARD)
+  deliveryPreference   DeliveryPreference @default(INSTANT_DIGITAL)
+  replacementReason    ReplacementReason?
+  // Safe existing-card identification metadata for replacement requests ONLY (never full PAN, CVV, or PIN)
+  existingCardBrand    String?
+  existingCardLastFour String?
+  existingExpiryMonth  Int?
+  existingExpiryYear   Int?
+  issuingBank          String?
+  status               ApplicationStatus  @default(PENDING_REVIEW)
+  completenessStatus   String             @default("COMPLETE")
+  documentationStatus  String             @default("VERIFIED")
+  riskLevel            RiskLevel          @default(LOW)
+  riskNotes            String?
+  reviewNote           String?
+  reviewedBy           String?
+  submittedAt          DateTime           @default(now())
+  reviewedAt           DateTime?
+  isDemo               Boolean            @default(false)
+
+  customer             Customer           @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  issuedCard           IssuedCard?
+  emailLogs            EmailLog[]
+
+  @@index([customerId])
+  @@index([status])
+  @@index([submittedAt])
+}
+
+model IssuedCard {
+  id                  String           @id @default(cuid())
+  customerId          String
+  applicationId       String?          @unique
+  issuerCardReference String           @unique
+  cardBrand           String
+  lastFour            String
+  expiryMonth         Int
+  expiryYear          Int
+  cardType            CardType
+  cardholderName      String
+  cardStatus          CardStatus       @default(ACTIVE)
+  deliveryStatus      DeliveryStatus   @default(DIGITAL_READY)
+  isDemo              Boolean          @default(true)
+  issuedAt            DateTime         @default(now())
+
+  customer            Customer         @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  application         CardApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+  replacements        CardReplacement[]
+  transactions        Transaction[]
+
+  @@index([customerId])
+}
+
+model CardReplacement {
+  id             String            @id @default(cuid())
+  customerId     String
+  previousCardId String
+  reason         ReplacementReason
+  status         ReplacementStatus @default(PENDING_REVIEW)
+  reviewNote     String?
+  reviewedBy     String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  customer       Customer          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  previousCard   IssuedCard        @relation(fields: [previousCardId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model Transaction {
+  id          String            @id @default(cuid())
+  customerId  String
+  cardId      String?
+  reference   String            @unique
+  merchant    String
+  category    String
+  amountCents Int
+  currency    String            @default("USD")
+  type        TransactionType   @default(DEBIT)
+  status      TransactionStatus @default(COMPLETED)
+  isDemo      Boolean           @default(true)
+  createdAt   DateTime          @default(now())
+
+  customer    Customer          @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  card        IssuedCard?       @relation(fields: [cardId], references: [id], onDelete: SetNull)
+
+  @@index([customerId])
+  @@index([createdAt])
+}
+
+model Notification {
+  id         String    @id @default(cuid())
+  customerId String
+  type       String    @default("INFO")
+  title      String
+  message    String
+  readAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  customer   Customer  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId, readAt])
+}
+
+model EmailLog {
+  id                String           @id @default(cuid())
+  applicationId     String?
+  recipient         String
+  templateKey       String?
+  subject           String
+  bodyPreview       String?
+  deliveryStatus    String
+  providerMessageId String?
+  sentByAdminId     String?
+  sentAt            DateTime         @default(now())
+
+  application       CardApplication? @relation(fields: [applicationId], references: [id], onDelete: SetNull)
+
+  @@index([applicationId])
+  @@index([sentAt])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String?
+  action     String
+  entityType String
+  entityId   String
+  metadata   Json?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  admin      User?    @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([adminId])
+  @@index([entityType, entityId])
+  @@index([createdAt])
+}
