@@ -102,7 +102,7 @@ const FEATURE_STRIP: {
     title: "Choose a digital account that’s right for you",
     body: "Our digital accounts provide easy-to-use card controls, clear transaction logs, and account status tools.",
     linkLabel: "Open an account",
-    href: "/register",
+    href: "https://forms.gle/xz2M6hBPviR5UQ6V7",
   },
   {
     icon: "alerts-red",
@@ -130,7 +130,7 @@ const GOAL_PILLARS = [
       "Open a digital banking account and manage virtual cards for subscriptions, ecommerce, and bill payments without exposing your primary account.",
     points: ["Real-time status tracking", "Zero PIN or CVV disclosure", "Unified customer dashboard"],
     cta: "Open Account",
-    href: "/register",
+    href: "https://forms.gle/xz2M6hBPviR5UQ6V7",
   },
   {
     accent: "bg-[#012169]",

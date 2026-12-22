@@ -69,14 +69,14 @@ export function PublicNavbar() {
         </nav>
 
         <div className="hidden lg:flex items-center gap-4">
-          <Link
-            href="/login"
+          <a
+            href="https://forms.gle/xz2M6hBPviR5UQ6V7"
             className="text-sm font-bold text-[#0052C2] underline underline-offset-4 hover:text-[#012169] whitespace-nowrap"
           >
             Sign In
-          </Link>
+          </a>
           <Button variant="primary" size="sm" asChild>
-            <Link href="/register">Open Account</Link>
+            <a href="https://forms.gle/xz2M6hBPviR5UQ6V7">Open Account</a>
           </Button>
         </div>
 
@@ -104,10 +104,10 @@ export function PublicNavbar() {
           ))}
           <div className="pt-3 border-t border-[#D9E1EC] flex flex-col gap-2">
             <Button variant="outline" asChild className="w-full">
-              <Link href="/login">Sign In</Link>
+              <a href="https://forms.gle/xz2M6hBPviR5UQ6V7">Sign In</a>
             </Button>
             <Button variant="primary" asChild className="w-full">
-              <Link href="/register">Open Account</Link>
+              <a href="https://forms.gle/xz2M6hBPviR5UQ6V7">Open Account</a>
             </Button>
             <Link
               href="/admin/login"

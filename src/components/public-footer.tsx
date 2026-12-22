@@ -47,14 +47,14 @@ export function PublicFooter() {
             </h4>
             <ul className="space-y-2 text-xs text-[#D9E1EC]">
               <li>
-                <Link href="/register" className="underline underline-offset-2 hover:text-white">
+                <a href="https://forms.gle/xz2M6hBPviR5UQ6V7" className="underline underline-offset-2 hover:text-white">
                   Open Account
-                </Link>
+                </a>
               </li>
               <li>
-                <Link href="/login" className="underline underline-offset-2 hover:text-white">
+                <a href="https://forms.gle/xz2M6hBPviR5UQ6V7" className="underline underline-offset-2 hover:text-white">
                   Sign In
-                </Link>
+                </a>
               </li>
               <li>
                 <Link href="/dashboard" className="underline underline-offset-2 hover:text-white">

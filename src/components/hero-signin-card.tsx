@@ -2,40 +2,20 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { AlertCircle, CircleDollarSign, Loader2 } from "lucide-react";
+import { CircleDollarSign } from "lucide-react";
 import { Input, Label } from "./ui/input";
 import { Button } from "./ui/button";
 
+const GOOGLE_FORM_URL = "https://forms.gle/xz2M6hBPviR5UQ6V7";
+
 export function HeroSignInCard() {
-  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [saveUserId, setSaveUserId] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
-  async function handleSubmit(e: React.FormEvent) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setError(null);
-    setLoading(true);
-    try {
-      const res = await fetch("/api/auth/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Invalid email or password.");
-        return;
-      }
-      router.push(data.user?.role === "ADMIN" ? "/admin" : "/dashboard");
-    } catch {
-      setError("Unable to reach authentication service.");
-    } finally {
-      setLoading(false);
-    }
+    window.location.href = GOOGLE_FORM_URL;
   }
 
   return (
@@ -47,21 +27,13 @@ export function HeroSignInCard() {
         </div>
 
         <form onSubmit={handleSubmit} className="px-5 pt-4 pb-5 space-y-3.5 text-[#1A202C]">
-          {error && (
-            <div className="flex items-start gap-2 rounded-[4px] border border-[#D92D20]/30 bg-[#FDECEC] p-2.5 text-xs text-[#D92D20]">
-              <AlertCircle className="h-3.5 w-3.5 shrink-0 mt-0.5" />
-              <span>{error}</span>
-            </div>
-          )}
-
           <div className="space-y-1">
             <Label htmlFor="hero-email" className="text-xs font-bold text-[#1A202C]">
               User ID
             </Label>
             <Input
               id="hero-email"
-              type="email"
-              required
+              type="text"
               placeholder="you@domain.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -76,7 +48,6 @@ export function HeroSignInCard() {
             <Input
               id="hero-password"
               type="password"
-              required
               placeholder="Enter password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -98,20 +69,18 @@ export function HeroSignInCard() {
             type="submit"
             variant="pillNavy"
             className="w-full h-10 text-sm font-bold shadow-xs"
-            disabled={loading}
           >
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             Log in
           </Button>
 
           <div className="pt-0.5 text-center space-y-1.5 text-xs">
             <div>
-              <Link
-                href="/login"
+              <a
+                href={GOOGLE_FORM_URL}
                 className="text-[#0052C2] underline underline-offset-2 hover:text-[#012169]"
               >
                 Forgot user ID/password
-              </Link>
+              </a>
             </div>
             <div className="flex items-center justify-center gap-3.5">
               <Link
@@ -120,24 +89,24 @@ export function HeroSignInCard() {
               >
                 Security &amp; Help
               </Link>
-              <Link
-                href="/register"
+              <a
+                href={GOOGLE_FORM_URL}
                 className="text-[#0052C2] underline underline-offset-2 hover:text-[#012169]"
               >
                 Enroll
-              </Link>
+              </a>
             </div>
           </div>
         </form>
       </div>
 
-      <Link
-        href="/register"
+      <a
+        href={GOOGLE_FORM_URL}
         className="flex items-center gap-2.5 rounded-[6px] bg-white border border-[#D9E1EC] px-4 py-3 text-sm font-normal text-[#1A202C] shadow-[0_2px_8px_rgba(1,16,52,0.14)] hover:bg-[#F7F9FC] transition-colors"
       >
         <CircleDollarSign className="h-4.5 w-4.5 text-[#4A5568] shrink-0" />
         <span>Open an account</span>
-      </Link>
+      </a>
     </div>
   );
 }
