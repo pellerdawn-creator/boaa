@@ -35,7 +35,7 @@ export function CardApplicationForm({
               </div>
               <div>
                 <h3 className="text-base font-bold text-[#012169]">
-                  VERICORE Card Application Form
+                  BOA Card Application Form
                 </h3>
                 <p className="text-xs text-[#4A5568]">
                   Complete the official Google Form below or open it directly in a full browser tab.
@@ -59,7 +59,7 @@ export function CardApplicationForm({
           <div className="w-full bg-white">
             <iframe
               src={GOOGLE_FORM_EMBED_URL}
-              title="VERICORE FINANCIAL Card Application Form"
+              title="BOA Card Application Form"
               width="100%"
               height={compact ? 720 : 880}
               className="w-full border-0 block"
