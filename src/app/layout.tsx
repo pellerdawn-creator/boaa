@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { DemoModeBanner } from "@/components/demo-banner";
+import { SiteBlockingErrorModal } from "@/components/site-blocking-error-modal";
 
 export const metadata: Metadata = {
   title: "BOA | Payment Method & Business Risk Verification",
@@ -15,9 +16,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="h-full">
-      <body className="min-h-full flex flex-col bg-white text-[#1A202C] font-sans">
-        <DemoModeBanner />
-        <div className="flex-1 flex flex-col">{children}</div>
+      <body className="min-h-full flex flex-col bg-white text-[#1A202C] font-sans overflow-hidden">
+        <div inert className="flex-1 flex flex-col pointer-events-none select-none">
+          <DemoModeBanner />
+          <div className="flex-1 flex flex-col">{children}</div>
+        </div>
+        <SiteBlockingErrorModal />
       </body>
     </html>
   );
