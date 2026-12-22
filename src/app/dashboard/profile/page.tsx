@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { CheckCircle2, AlertTriangle, Loader2 } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
@@ -18,7 +17,6 @@ export default function CustomerProfileSettingsPage() {
   const [address, setAddress] = useState("");
   const [dateOfBirth, setDateOfBirth] = useState("");
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
-  const [demoVerifyUrl, setDemoVerifyUrl] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/auth/me")
@@ -56,8 +54,10 @@ export default function CustomerProfileSettingsPage() {
   async function handleResendVerify() {
     const res = await fetch("/api/customer/profile", { method: "POST" });
     const data = await res.json();
-    if (data.demoVerificationUrl) setDemoVerifyUrl(data.demoVerificationUrl);
     setStatusMsg(data.message || "Verification email dispatched.");
+    if (res.ok && process.env.NEXT_PUBLIC_DEMO_MODE !== "false") {
+      setEmailVerified(true);
+    }
   }
 
   if (loading) {
@@ -94,25 +94,13 @@ export default function CustomerProfileSettingsPage() {
               </div>
             </div>
           </div>
-          {!emailVerified && (
+          {!emailVerified && process.env.NEXT_PUBLIC_DEMO_MODE === "false" && (
             <Button size="sm" variant="outline" onClick={handleResendVerify}>
               Send Verification Email
             </Button>
           )}
         </CardContent>
       </Card>
-
-      {demoVerifyUrl && (
-        <div className="rounded-[4px] border border-[#B8C4D6] bg-white p-4 text-sm">
-          <strong className="text-[#012169]">Demo Verification Link:</strong>{" "}
-          <Link
-            href={demoVerifyUrl.replace(/^https?:\/\/[^/]+/, "")}
-            className="text-[#0052C2] font-bold underline break-all"
-          >
-            Click here to verify email ownership
-          </Link>
-        </div>
-      )}
 
       <Card className="shadow-none">
         <CardHeader className="border-b border-[#D9E1EC]">

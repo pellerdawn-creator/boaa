@@ -37,6 +37,7 @@ export async function POST(request: Request) {
     }
 
     const data = parsed.data;
+    const isDemoMode = process.env.NEXT_PUBLIC_DEMO_MODE !== "false";
     const existing = await prisma.user.findUnique({
       where: { email: data.email },
       include: { customer: true },
@@ -59,7 +60,12 @@ export async function POST(request: Request) {
           data: {
             passwordHash,
             isGuest: false,
-            emailVerifyToken: existing.emailVerified ? null : verifyToken,
+            emailVerified: isDemoMode ? true : existing.emailVerified,
+            emailVerifiedAt: isDemoMode
+              ? existing.emailVerifiedAt ?? new Date()
+              : existing.emailVerifiedAt,
+            emailVerifyToken:
+              isDemoMode || existing.emailVerified ? null : verifyToken,
             customer: {
               upsert: {
                 create: {
@@ -89,8 +95,9 @@ export async function POST(request: Request) {
             passwordHash,
             isGuest: false,
             role: "CUSTOMER",
-            emailVerified: false,
-            emailVerifyToken: verifyToken,
+            emailVerified: isDemoMode,
+            emailVerifiedAt: isDemoMode ? new Date() : null,
+            emailVerifyToken: isDemoMode ? null : verifyToken,
             customer: {
               create: {
                 fullName: data.fullName,
@@ -114,27 +121,30 @@ export async function POST(request: Request) {
       mfaVerified: false,
     });
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-    const verificationUrl = `${appUrl}/verify-email?token=${verifyToken}`;
+    if (!isDemoMode) {
+      const appUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
+      const verificationUrl = `${appUrl}/verify-email?token=${verifyToken}`;
+      const tpl = renderEmailTemplate("registration_confirmation", {
+        customerName: data.fullName,
+        verificationUrl,
+      });
 
-    const tpl = renderEmailTemplate("registration_confirmation", {
-      customerName: data.fullName,
-      verificationUrl,
-    });
-
-    await sendAndLogEmail({
-      recipient: created.email,
-      templateKey: "registration_confirmation",
-      subject: tpl.subject,
-      text: tpl.text,
-      html: tpl.html,
-    });
+      await sendAndLogEmail({
+        recipient: created.email,
+        templateKey: "registration_confirmation",
+        subject: tpl.subject,
+        text: tpl.text,
+        html: tpl.html,
+      });
+    }
 
     await createNotification({
       customerId: created.customer!.id,
       type: "INFO",
       title: "Welcome to BOA Digital Banking",
-      message: "Confirm your email address and apply for your Virtual or Physical Debit Card.",
+      message: isDemoMode
+        ? "Your demo account is ready. You can now access your customer dashboard."
+        : "Confirm your email address and apply for your Virtual or Physical Debit Card.",
     });
 
     await logAudit({
@@ -147,7 +157,9 @@ export async function POST(request: Request) {
 
     return NextResponse.json(
       {
-        message: "Digital banking account opened. Please confirm your email address.",
+        message: isDemoMode
+          ? "Digital banking account opened. Your demo dashboard is ready."
+          : "Digital banking account opened. Please confirm your email address.",
         user: {
           id: created.id,
           email: created.email,
@@ -155,8 +167,6 @@ export async function POST(request: Request) {
           emailVerified: created.emailVerified,
           customer: created.customer,
         },
-        demoVerificationUrl:
-          process.env.NEXT_PUBLIC_DEMO_MODE !== "false" ? verificationUrl : undefined,
       },
       { status: 201 }
     );

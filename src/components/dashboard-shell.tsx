@@ -171,7 +171,7 @@ export function DashboardShell({
           </div>
 
           <div className="flex items-center gap-3">
-            {!user.emailVerified && (
+            {!user.emailVerified && process.env.NEXT_PUBLIC_DEMO_MODE === "false" && (
               <Link
                 href="/dashboard/profile"
                 className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-amber-50 border border-amber-300 px-3 py-1 text-xs font-bold text-amber-900"

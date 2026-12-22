@@ -63,6 +63,13 @@ export async function POST(request: Request) {
   }
   try {
     const { user } = await requireCustomerUser();
+    if (process.env.NEXT_PUBLIC_DEMO_MODE !== "false") {
+      await prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerified: true, emailVerifiedAt: new Date(), emailVerifyToken: null },
+      });
+      return NextResponse.json({ message: "Demo account email ownership confirmed." });
+    }
     if (user.emailVerified) {
       return NextResponse.json({ message: "Email is already verified" });
     }
@@ -90,8 +97,6 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       message: "Verification email dispatched.",
-      demoVerificationUrl:
-        process.env.NEXT_PUBLIC_DEMO_MODE !== "false" ? verificationUrl : undefined,
     });
   } catch (err) {
     if (err instanceof AuthError) {

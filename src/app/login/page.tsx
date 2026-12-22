@@ -23,7 +23,6 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -114,30 +113,6 @@ export default function LoginPage() {
                   Log In
                 </Button>
               </form>
-
-              {process.env.NEXT_PUBLIC_DEMO_MODE !== "false" && (
-                <div className="rounded-[4px] border border-[#D9E1EC] bg-[#F7F9FC] p-4 space-y-2">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#012169]">
-                    Demo Customer Account
-                  </div>
-                  <div className="text-xs text-[#4A5568] font-mono space-y-0.5">
-                    <div>Email: elena.vance@boa.com</div>
-                    <div>Pass: CustomerDemo#2026</div>
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="w-full"
-                    onClick={() => {
-                      setValue("email", "elena.vance@boa.com");
-                      setValue("password", "CustomerDemo#2026");
-                    }}
-                  >
-                    Fill Demo Customer Credentials
-                  </Button>
-                </div>
-              )}
 
               <div className="pt-3 border-t border-[#D9E1EC] flex items-center justify-between text-xs">
                 <Link

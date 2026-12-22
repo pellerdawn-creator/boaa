@@ -5,7 +5,6 @@ import { CardApplicationForm } from "@/components/card-application-form";
 export default async function DashboardApplyCardPage() {
   const current = await getCurrentUser();
   if (!current) redirect("/login");
-  const c = current.user.customer;
 
   return (
     <div className="space-y-6">
@@ -16,16 +15,7 @@ export default async function DashboardApplyCardPage() {
         </p>
       </div>
 
-      <CardApplicationForm
-        defaultValues={{
-          fullName: c?.fullName ?? "",
-          email: current.user.email,
-          phone: c?.phone ?? "",
-          country: c?.country ?? "United States",
-          dateOfBirth: c?.dateOfBirth ?? "",
-          address: c?.address ?? "",
-        }}
-      />
+      <CardApplicationForm compact />
     </div>
   );
 }

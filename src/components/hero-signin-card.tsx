@@ -55,23 +55,9 @@ export function HeroSignInCard() {
           )}
 
           <div className="space-y-1">
-            <div className="flex items-center justify-between">
-              <Label htmlFor="hero-email" className="text-xs font-bold text-[#1A202C]">
-                User ID
-              </Label>
-              {process.env.NEXT_PUBLIC_DEMO_MODE !== "false" && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail("elena.vance@boa.com");
-                    setPassword("CustomerDemo#2026");
-                  }}
-                  className="text-[11px] font-bold text-[#0052C2] underline hover:text-[#012169] cursor-pointer"
-                >
-                  Fill Demo
-                </button>
-              )}
-            </div>
+            <Label htmlFor="hero-email" className="text-xs font-bold text-[#1A202C]">
+              User ID
+            </Label>
             <Input
               id="hero-email"
               type="email"

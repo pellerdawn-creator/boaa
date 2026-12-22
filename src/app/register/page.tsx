@@ -19,7 +19,6 @@ type RegisterFormValues = z.infer<typeof registerSchema>;
 export default function RegisterPage() {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
-  const [demoVerifyUrl, setDemoVerifyUrl] = useState<string | null>(null);
   const [registered, setRegistered] = useState(false);
 
   const {
@@ -45,11 +44,7 @@ export default function RegisterPage() {
         return;
       }
       setRegistered(true);
-      if (data.demoVerificationUrl) {
-        setDemoVerifyUrl(data.demoVerificationUrl);
-      } else {
-        router.push("/dashboard");
-      }
+      router.replace("/dashboard");
     } catch {
       setServerError("Network error while opening your digital banking account.");
     }
@@ -86,23 +81,9 @@ export default function RegisterPage() {
                       Digital Banking Account Created
                     </h2>
                     <p className="text-sm text-[#4A5568] max-w-md mx-auto">
-                      Your customer profile is saved in PostgreSQL and your confirmation email has been dispatched.
+                      Your customer profile is ready. Continue to your customer dashboard.
                     </p>
                   </div>
-
-                  {demoVerifyUrl && (
-                    <div className="rounded-[4px] border border-[#B8C4D6] bg-[#F7F9FC] p-4 text-left space-y-2">
-                      <div className="text-xs font-bold uppercase tracking-wider text-[#012169]">
-                        Demo Mode: Confirm Email Ownership
-                      </div>
-                      <Link
-                        href={demoVerifyUrl.replace(/^https?:\/\/[^/]+/, "")}
-                        className="inline-block text-sm font-bold text-[#0052C2] underline hover:text-[#012169] break-all"
-                      >
-                        Confirm Email Address →
-                      </Link>
-                    </div>
-                  )}
 
                   <div className="pt-2">
                     <Button variant="primary" onClick={() => router.push("/dashboard")}>
